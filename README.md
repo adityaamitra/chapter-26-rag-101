@@ -7,7 +7,7 @@ INFO 7375: Prompt Engineering for Generative AI
 
 ## Video
 
-Video along with storyboard is present in the video directory of this repository
+Video Link: https://www.youtube.com/watch?v=7QkBEsDQqzM
 
 **Structure:** Explain (Scenes 1–4) → Show (Scenes 5–12) → Try (Scenes 13–15) | 10 minutes
 
