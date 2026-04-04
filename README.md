@@ -1,168 +1,7 @@
 # Chapter 26: RAG 101 — When to Build a Retrieval Pipeline and When to Skip It
 
-**Design of Agentic Systems with Case Studies**  
+**Design of Agentic Systems with Case Studies**
 INFO 7375: Prompt Engineering for Generative AI
-
----
-
-## The Master Claim
-
-> Architecture is the leverage point. The model is just what executes the architecture you designed.
-
-This chapter demonstrates that the decision to build a RAG pipeline is itself an architectural choice — one with a specific, predictable, and **silent** failure mode. The wrong architecture produces confident wrong answers with HTTP 200, no stack trace, and no error signal. The right architecture requires a single token count calculation.
-
----
-
-## Repository Structure
-
-```
-chapter-26-rag-101/
-├── README.md                        ← You are here
-├── notebook/
-│   └── chapter26_rag101_final.ipynb ← Book-ready demo (no API key required)
-├── chapter/
-│   └── chapter26_rag101.md          ← Full chapter prose
-└── authors_note/
-    └── authors_note.md              ← 3-page Author's Note
-```
-
----
-
-## The Demo Notebook
-
-**No API key required.** All retrieval, chunking, and cosine similarity runs live. Model inference uses pre-recorded responses for demo reliability.
-
-### What It Demonstrates
-
-| Section | Content |
-|---|---|
-| Corpus | 25 synthetic lab reports — three glucose metabolism protocols with identical vocabulary but different centrifuge speeds |
-| Tier 1 | Full context window — all 25 docs in one prompt, correct answer, zero infrastructure |
-| Tier 3 failure | RAG pipeline — chunking breaks semantic units, cosine similarity returns wrong protocol version, HTTP 200, wrong answer, no error signal |
-| Side-by-side | Same corpus, same query, same model — two architectures, two outcomes |
-| Worst case | `top_k=1` — single chunk retrieved, canonical failure triggered |
-| Tier 2 demo | MCP tool functions — semantic drift failure mode demonstrated |
-| Real-world defects | Context overflow analysis + live latency measurement |
-| Evaluation dataset | Retrieval recall vs answer accuracy gap diagnostic |
-| AI Scaffold | Tier proposal with flagged assumptions — halts for human judgment |
-| Human Decision Node | Mandatory stop — five-section Tier Selection Brief must be completed before architecture is finalized |
-| Try Exercise | Change `TRY_TOP_K` and `TRY_CHUNK` — live retrieval shows which protocol versions are retrieved |
-
-### How to Run
-
-**On Kaggle (recommended):**
-1. Upload `chapter26_rag101_final.ipynb` to Kaggle
-2. No secrets or API keys needed
-3. Run all cells top to bottom
-4. Total runtime: under 30 seconds
-
-**Locally:**
-```bash
-pip install numpy scikit-learn jupyter
-jupyter notebook chapter26_rag101_final.ipynb
-```
-
-### The Deliberate Failure
-
-The canonical failure is triggered in Section 6. To reproduce it yourself:
-
-```python
-TRY_TOP_K = 1       # Change to 1
-TRY_CHUNK = 60      # Keep at 60
-```
-
-Run the Try Exercise cell. Observe which protocol version is retrieved. Check whether it matches the current standard (GM-2023-007, 6,200 RPM). Answer the diagnostic question:
-
-> *Was the information needed to answer correctly present in what the system actually saw?*
-
-- **Yes** → Reasoning failure. The right chunk arrived but the model failed to use it.
-- **No** → Retrieval failure. The current protocol never reached the model.
-
----
-
-## The Three-Tier Ladder
-
-| Tier | Architecture | Use When | Failure Mode |
-|---|---|---|---|
-| **Tier 1** | Large context window | Corpus fits in window | Context dilution (silent above 70% utilization) |
-| **Tier 2** | MCP tool functions | Real-time data or lookup queries | Semantic drift (silent — valid query, wrong intent) |
-| **Tier 3** | Full RAG pipeline | Large unstructured corpus, static | Wrong chunk retrieved (silent — HTTP 200, wrong answer) |
-
-**The Escalation Trigger:** fires when a hard constraint eliminates a lower tier. Until then — stay simple. Earn your complexity.
-
-**The Tier Selection Procedure:**
-1. Token check (30 seconds): `words × 0.75` vs context window → binary fits/doesn't fit
-2. Update frequency check: real-time updates eliminate Tier 1 and Tier 3
-3. Query type check: lookup queries eliminate Tier 3
-4. Latency check: hard budget violations eliminate failing tiers
-
-The procedure tells you where to start. The quality check tells you where to stop. You cannot test your way out of a bad query sample.
-
----
-
-## The Human Decision Node
-
-The notebook contains a mandatory Human Decision Node in Section 7. It blocks progress until all five sections of the **Tier Selection Brief** are completed:
-
-1. **Corpus Measurement** — token count vs specific model window
-2. **Elimination Log** — one sentence per tier, measured constraint or not eliminated
-3. **Quality Check** — five queries including synthesis, contradiction, and failure-mode queries
-4. **Failure Mode Declaration** — specific mechanism + observable detection signal
-5. **The Decision I Made That the Procedure Could Not** — the judgment call requiring human assessment
-
-The notebook will print `STOP — MANDATORY HUMAN DECISION NODE NOT COMPLETE` until all sections are filled in.
-
----
-
-## The AI Scaffold
-
-The AI Scaffold (Section 11) performs one bounded enumeration task: given corpus parameters, it proposes tier candidates and flags the assumptions embedded in each proposal. It then **halts explicitly**:
-
-```
-SCAFFOLD HALTED — HUMAN DECISION NODE REQUIRED
-The scaffold has proposed candidates and flagged assumptions.
-You must verify each AI assumption and complete the
-Tier Selection Brief before architecture is finalized.
-```
-
-The scaffold does not finalize the architecture. That decision belongs to the engineer.
-
----
-
-## Key Evaluation Finding
-
-When the evaluation dataset was run against the Tier 3 pipeline at top_k=3, the notebook produced a **negative gap** (accuracy 0.80 > recall 0.60). This means the system answered some queries correctly even when the primary relevant document was not retrieved — because adjacent chunks contained sufficient keywords. This is a false-positive success signal that only an evaluation dataset can surface. It is exactly the kind of measurement the chapter argues must be built before the pipeline ships.
-
----
-
-## The Canonical Failure Case
-
-The chapter's opening case: a graduate research team built a RAG pipeline over 180,000 words of lab reports. The corpus fit inside a 200,000-token context window. They never ran the token count calculation. The pipeline produced confident wrong answers — correct vocabulary, wrong experiment — with no error signal. The same query over full context answered correctly. The Tier 1 approach cost $0.03 more per query. The Tier 3 approach cost a weekend of engineering and produced worse answers.
-
-The one calculation that would have prevented it: `180,000 × 0.75 = 135,000 tokens`. Compare to the context window. Done in 30 seconds.
-
----
-
-## Tools Used
-
-| Tool | Purpose | Output |
-|---|---|---|
-| Bookie the Bookmaker | Chapter prose generation | Full chapter draft |
-| Eddy the Editor | Pedagogical audit and revision | 3 priority fixes, 6 figure prompts |
-| Eddy the Storyboarder | Video storyboard | 15-scene CapCut production guide |
-| Figure Architect (via Eddy) | Figure prompt generation | Hero Image + 6 publication-quality figure prompts |
-
----
-
-## Human Decision Nodes (Documented)
-
-Three AI outputs were rejected during production:
-
-1. **Bookie's narrative structure** — proposed splitting the four decision variables across two sections. Rejected because students would treat the second section as supplementary and skip the update frequency, query type, and latency checks. Restructured into a single four-step procedure with a named Escalation Trigger.
-
-2. **Figure 2 color coding** — Eddy's default figure design would have color-coded the wrong chunk (C2) in red. Rejected because visual distinction implies the retrieval system can tell them apart — which contradicts the figure's argument. C1 and C2 must be visually identical except for angle.
-
-3. **Figure 3 chart type** — bar chart was the natural default for recall vs accuracy. Rejected because a bar chart implies the two metrics are independent. A scatterplot with a diagonal reference line makes the correlation — and the gap — the primary visual argument.
 
 ---
 
@@ -170,14 +9,234 @@ Three AI outputs were rejected during production:
 
 [Link to be added after recording]
 
-**Video structure (10 minutes):**
-- **Explain (Scenes 1–4):** The graduate student failure, what RAG actually solves, the three-tier ladder, why chunking breaks semantic context
-- **Show (Scenes 5–12):** The Tier Selection Procedure step by step, the notebook demo, the Human Decision Node on camera, failure mode routing
-- **Try (Scenes 13–15):** Change `TRY_TOP_K = 1`, observe which protocol version is retrieved, answer the diagnostic question
+**Structure:** Explain (Scenes 1–4) → Show (Scenes 5–12) → Try (Scenes 13–15) | 10 minutes
 
 ---
 
-## Author
+## The Master Claim
 
-INFO 7375: Prompt Engineering for Generative AI  
-Chapter 26 — Design of Agentic Systems with Case Studies
+> Architecture is the leverage point. The model is just what executes the architecture you designed.
+
+**Core claim sentence:** After reading this chapter, a student will understand when retrieval pipelines introduce unnecessary complexity and will be able to decide when to use a large context window instead — avoiding the most common and expensive mistake in knowledge-intensive agentic systems: prematurely building a RAG pipeline.
+
+---
+
+## Repository Structure
+
+```
+chapter-26-rag-101/
+│
+├── README.md
+│
+├── notebook/
+│   └── chapter26_maxpoints.ipynb       ← 37-cell demo notebook (no API key required)
+│
+├── chapter/
+│   └── chapter26_final.pdf             ← 9-page chapter with figures + code blocks
+│
+├── authors_note/
+│   └── authors_note.md                 ← 3-page pedagogical report
+│
+├── video/
+│   └── video_script.md                 ← 15-scene word-for-word production script
+│
+└── images/
+    ├── hero_image.jpg                  ← Adobe Firefly — frozen lake, unused auger
+    ├── figure1_tier_selection.png      ← Mermaid Live — Tier Selection flowchart
+    ├── figure2_cosine_similarity.png   ← matplotlib — expected vs real geometry
+    ├── figure3_diagnostic_space.png    ← matplotlib — recall-accuracy diagnostic space
+    ├── figure4_chunk_boundaries.png    ← matplotlib — chunk vs semantic unit boundaries
+    ├── figure5_corpus_size.png         ← matplotlib — corpus size decision map
+    └── figure6_silent_failure.png      ← matplotlib — three paths through the stack
+```
+
+---
+
+## The Notebook
+
+**File:** `notebook/chapter26_maxpoints.ipynb`
+**Runtime:** Kaggle (free) | No API key required | ~30 seconds end-to-end
+
+### What It Demonstrates
+
+| Section | Content |
+|---|---|
+| 00 | Title + master claim |
+| 01 | Bloom's Taxonomy learning outcomes (6 levels, Remember → Create) |
+| 02–03 | Setup — numpy, sklearn only |
+| 04–05 | Corpus — 25 synthetic lab reports with built-in corpus trap |
+| 06–07 | Test query + ground truth |
+| 08–09 | Tier 1 — full context window, correct answer |
+| 10–11 | Tier 3 — RAG pipeline, deliberate failure |
+| 12–13 | Side-by-side comparison — same corpus, same query, same model, two outcomes |
+| 14–15 | Worst-case failure — `top_k=1`, canonical failure triggered |
+| 16–17 | Direct comparison — Tier 1 vs Tier 3 vs ground truth |
+| 18–19 | **Human Decision Node 1** — Tier Selection Brief (5 sections, blocks progress) |
+| 20 | **THE BREAK** — the one modification that breaks the system |
+| 21–22 | Try Exercise — live retrieval with `TRY_TOP_K` and `TRY_CHUNK` parameters |
+| 23–24 | Tier 2 — MCP tool functions, semantic drift failure mode |
+| 25–26 | **Human Decision Node 2** — Query Formulation Audit |
+| 27–28 | Real-world defects — context overflow analysis + live latency measurement |
+| 29–30 | Evaluation dataset — retrieval recall vs answer accuracy gap diagnostic |
+| 31–32 | MyCaze unit economics — Tier 1 vs Tier 3 cost analysis |
+| 33–34 | Publication figures — generates Figures 2–6 from actual evaluation data |
+| 35 | Chapter summary |
+| 36 | AI Scaffold — tier proposal with mandatory HALT |
+
+### How to Run
+
+**On Kaggle (recommended):**
+1. Upload `chapter26_maxpoints.ipynb`
+2. No secrets or API keys needed
+3. Run All Cells
+4. Total runtime: under 30 seconds
+
+**Locally:**
+```bash
+pip install numpy scikit-learn matplotlib jupyter
+jupyter notebook chapter26_maxpoints.ipynb
+```
+
+---
+
+## The Three-Tier Ladder
+
+| Tier | Architecture | Use When | Failure Mode |
+|---|---|---|---|
+| **Tier 1** | Large context window | Corpus fits in window | Context dilution — silent above 70% utilization |
+| **Tier 2** | MCP tool functions | Real-time data or lookup queries | Semantic drift — valid query, wrong intent |
+| **Tier 3** | Full RAG pipeline | Large unstructured static corpus | Wrong chunk retrieved — HTTP 200, silent |
+
+**The Escalation Trigger:** fires when a hard constraint eliminates a lower tier.
+Before the trigger: 30-second arithmetic. After: 45-minute measurement and judgment.
+
+**The ordering is not arbitrary.** Tier 1 produces loud failures (HTTP 413, execution stops). Tier 3 produces silent failures (HTTP 200, wrong answer, no signal). Every time you choose Tier 3 for a problem Tier 1 can solve, you are trading a detectable failure for an undetectable one.
+
+---
+
+## The Corpus Trap
+
+The notebook's 25 synthetic lab reports include three glucose metabolism protocols:
+
+| Document | Date | Speed | Status |
+|---|---|---|---|
+| GM-2021-001 | March 2021 | 3,200 RPM | Outdated — v1 |
+| GM-2022-003 | October 2022 | 4,500 RPM | Outdated — v2 |
+| **GM-2023-007** | **June 2023** | **6,200 RPM** | **Current standard — v3** |
+
+Same vocabulary. Different centrifuge speeds. The query asks for the current speed. Tier 1 sees all three simultaneously and reasons about which is current. Tier 3 retrieves whichever chunk scores highest on cosine similarity — which may be an outdated version.
+
+---
+
+## The Break
+
+Change one parameter in Section 7 of the notebook:
+
+```python
+TRY_TOP_K = 1    # change from 3 to 1
+```
+
+Run the cell. Observe which protocol version is retrieved. Then answer:
+
+> *Was the information needed to answer correctly present in what the system actually saw?*
+
+- **Yes** → Reasoning failure. Chunk arrived, model failed to use it correctly.
+- **No** → Retrieval failure. Current protocol never reached the model.
+
+---
+
+## The Human Decision Nodes
+
+**Node 1 — Tier Selection Brief (Sections 18–19)**
+Five required sections: Corpus Measurement, Elimination Log, Quality Check, Failure Mode Declaration, and the Decision the Procedure Could Not Make. The notebook refuses to confirm the architecture until all five sections are completed.
+
+**Node 2 — Query Formulation Audit (Sections 25–26)**
+Required before deploying any Tier 2 system. Verifies that agent-formulated query terms capture the user's full semantic intent including implicit qualifiers and domain-specific indirect language.
+
+---
+
+## The AI Scaffold
+
+The AI Scaffold (Section 36) proposes tier candidates, flags its own assumptions, and halts:
+
+```
+SCAFFOLD HALTED — HUMAN DECISION NODE REQUIRED
+Complete the Tier Selection Brief before architecture is finalized.
+```
+
+---
+
+## Key Evaluation Finding
+
+At `top_k=3` the notebook produced a **negative gap** (accuracy 0.80 > recall 0.60). Adjacent chunks contained answer keywords even when the primary relevant document was not retrieved — a false-positive success signal only visible through deliberate evaluation.
+
+---
+
+## Three Documented AI Rejections
+
+| # | AI Proposed | Rejected Because | Fix |
+|---|---|---|---|
+| 1 | Split decision variables across two narrative sections | Students skip the second section — the escalation checks | Single four-step procedure with named Escalation Trigger |
+| 2 | Color-code C2 red in Figure 2 | Visual distinction implies retrieval can distinguish them — contradicts the argument | C1 and C2 same color in both panels |
+| 3 | Bar chart for recall vs accuracy | Implies metric independence — diagnostic depends on correlation | Scatterplot with diagonal reference line |
+
+---
+
+## MyCaze Unit Economics
+
+| Metric | Tier 3 (RAG) | Tier 1 (Context) |
+|---|---|---|
+| Build cost | $1,200 (16 hrs) | $150 (2 hrs) |
+| Annual maintenance | $3,600 | $0 |
+| Wrong answer rate | ~25% | ~2% |
+| Annual error cost | $3,750 | $300 |
+
+For a corpus that fits the context window, Tier 3 costs more to build, more to maintain, and produces worse answers.
+
+---
+
+## Causal Chain
+
+The failure follows a fixed six-step sequence:
+
+1. Document divided into fixed-size chunks — design decision before any query is seen
+2. Each chunk compressed into embedding vector encoding co-occurrence patterns
+3. Cosine similarity selects chunk closest to query vector — vocabulary overlap, not semantic relevance
+4. Selected chunk assembled as if it were the complete relevant passage
+5. Model generates confident answer from incomplete information
+6. HTTP 200 returned
+
+**The failure is complete by Step 3. Steps 4–6 propagate it silently.**
+This is not a model failure. It is an architectural failure.
+
+---
+
+## Figure Index
+
+| Figure | Tool | What It Shows |
+|---|---|---|
+| Hero Image | Adobe Firefly | Frozen lake, unused ice auger |
+| Figure 1 | Mermaid Live | Tier Selection Procedure flowchart |
+| Figure 2 | matplotlib | Cosine similarity geometry — expected vs actual |
+| Figure 3 | matplotlib | Recall-accuracy diagnostic space with four regions |
+| Figure 4 | matplotlib | Chunk boundaries vs semantic unit boundaries |
+| Figure 5 | matplotlib | Corpus size decision map with 70% guardrail |
+| Figure 6 | matplotlib | Three paths through the stack — correct, loud, silent |
+
+---
+
+## Tools Used
+
+| Tool | Purpose |
+|---|---|
+| Bookie | Chapter prose |
+| Eddy the Editor | 3 priority fixes + 6 figure prompts |
+| Eddy the Storyboarder | 15-scene video script |
+| MyCaze | Unit economics analysis |
+| Adobe Firefly | Hero image |
+| Mermaid Live | Figure 1 flowchart |
+| matplotlib/Python | Figures 2–6 (generated in notebook) |
+
+---
+
+*Chapter 26 — Design of Agentic Systems with Case Studies | INFO 7375: Prompt Engineering for Generative AI*

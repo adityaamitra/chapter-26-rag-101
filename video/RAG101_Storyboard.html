@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG 101 — Production Storyboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-2: #4a4a4a;
+    --ink-3: #888;
+    --rule: #e0e0e0;
+    --surface: #f7f6f3;
+    --white: #ffffff;
+    --accent: #1a1a1a;
+    --explain-bg: #eef3fb;
+    --explain-border: #378ADD;
+    --show-bg: #f0f8f2;
+    --show-border: #3B6D11;
+    --try-bg: #fdf3e7;
+    --try-border: #BA7517;
+    --hook-bg: #1a1a1a;
+    --hook-fg: #ffffff;
+    --special-bg: #f8f0fb;
+    --special-border: #7F77DD;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  /* HEADER */
+  .doc-header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+  }
+
+  .doc-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+
+  .doc-title {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .doc-subtitle {
+    font-size: 14px;
+    color: var(--ink-2);
+    margin-bottom: 20px;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--rule);
+    background: var(--white);
+  }
+
+  .meta-cell {
+    padding: 12px 16px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .meta-cell:last-child { border-right: none; }
+
+  .meta-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .meta-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* ACT DIVIDERS */
+  .act-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0 24px;
+  }
+
+  .act-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    padding: 4px 12px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .act-label.explain { background: var(--explain-border); border-color: var(--explain-border); }
+  .act-label.show { background: var(--show-border); border-color: var(--show-border); }
+  .act-label.try { background: var(--try-border); border-color: var(--try-border); }
+
+  .act-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .act-pct {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  /* SCENE CARD */
+  .scene {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .scene.hook {
+    border-color: var(--ink);
+    border-width: 2px;
+  }
+
+  .scene.special {
+    border-left: 4px solid var(--special-border);
+    background: var(--special-bg);
+  }
+
+  .scene-header {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .scene-number {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    width: 56px;
+    min-width: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid var(--rule);
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+  }
+
+  .scene-title-block {
+    padding: 12px 16px;
+    flex: 1;
+  }
+
+  .scene-act-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    margin-bottom: 2px;
+  }
+
+  .scene.hook .scene-act-tag { color: #333; }
+  .scene.special .scene-act-tag { color: var(--special-border); font-weight: 500; }
+
+  .scene-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .scene-duration {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    border-left: 1px solid var(--rule);
+    min-width: 80px;
+    justify-content: center;
+  }
+
+  /* SCENE BODY */
+  .scene-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .scene-col {
+    padding: 16px 18px;
+  }
+
+  .scene-col:first-child {
+    border-right: 1px solid var(--rule);
+  }
+
+  .field-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .field-value {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  .field-value:last-child { margin-bottom: 0; }
+
+  .narration {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--ink);
+    font-style: italic;
+    border-left: 3px solid var(--rule);
+    padding-left: 12px;
+    margin-bottom: 14px;
+  }
+
+  .scene.hook .narration { border-left-color: var(--ink); }
+  .scene.special .narration { border-left-color: var(--special-border); }
+
+  .on-screen-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-2);
+    background: #f1f0ed;
+    padding: 4px 8px;
+    display: inline-block;
+    margin-bottom: 14px;
+    letter-spacing: 0.03em;
+  }
+
+  .transition-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    display: block;
+  }
+
+  /* PRODUCTION NOTES */
+  .prod-notes {
+    margin-top: 48px;
+    border: 2px solid var(--ink);
+    background: var(--white);
+  }
+
+  .prod-notes-header {
+    background: var(--ink);
+    color: var(--white);
+    padding: 12px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .prod-notes-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .prod-field {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+  }
+
+  .prod-field:nth-child(2n) { border-right: none; }
+  .prod-field:nth-last-child(-n+2) { border-bottom: none; }
+
+  .prod-field-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    margin-bottom: 5px;
+    display: block;
+  }
+
+  .prod-field-value {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* SCENE COUNT BADGES */
+  .scene-count-bar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 32px 0 8px;
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid var(--rule);
+  }
+
+  .count-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-right: 4px;
+  }
+
+  .count-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 9px;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+
+  .count-badge.explain { border-color: var(--explain-border); color: var(--explain-border); }
+  .count-badge.show { border-color: var(--show-border); color: var(--show-border); }
+  .count-badge.try { border-color: var(--try-border); color: var(--try-border); }
+
+  /* FULL-WIDTH NARRATION for hook */
+  .scene-body.full {
+    grid-template-columns: 1fr;
+  }
+
+  .assumption-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--special-border);
+    background: #f0eaff;
+    padding: 4px 10px;
+    margin-bottom: 8px;
+    display: inline-block;
+    border-left: 2px solid var(--special-border);
+  }
+
+  @media (max-width: 640px) {
+    .meta-grid { grid-template-columns: 1fr 1fr; }
+    .meta-cell:nth-child(2) { border-right: none; }
+    .meta-cell:nth-child(3) { border-top: 1px solid var(--rule); }
+    .scene-body { grid-template-columns: 1fr; }
+    .scene-col:first-child { border-right: none; border-bottom: 1px solid var(--rule); }
+    .prod-notes-body { grid-template-columns: 1fr; }
+    .prod-field { border-right: none; }
+    .prod-field:nth-last-child(-n+2) { border-bottom: 1px solid var(--rule); }
+    .prod-field:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- DOCUMENT HEADER -->
+  <div class="doc-header">
+    <div class="doc-label">Production Storyboard · INFO 7375 · Agentic AI</div>
+    <div class="doc-title">RAG 101: When to Build a Retrieval Pipeline and When to Skip It</div>
+    <div class="doc-subtitle">Chapter 26 · 10-minute explainer video · CapCut production</div>
+    <div class="meta-grid">
+      <div class="meta-cell">
+        <span class="meta-label">Runtime</span>
+        <span class="meta-value">10 minutes</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label">Total Scenes</span>
+        <span class="meta-value">15 scenes</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label">Audience</span>
+        <span class="meta-value">INFO 7375 grad students</span>
+      </div>
+      <div class="meta-cell">
+        <span class="meta-label">Learning Outcome</span>
+        <span class="meta-value">Run Tier Selection Procedure on any corpus</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE COUNT BAR -->
+  <div class="scene-count-bar">
+    <span class="count-label">Architecture:</span>
+    <span class="count-badge explain">Explain — Scenes 1–4 (~30%)</span>
+    <span class="count-badge show">Show — Scenes 5–12 (~50%)</span>
+    <span class="count-badge try">Try — Scenes 13–15 (~20%)</span>
+  </div>
+
+
+  <!-- ═══ HOOK ═══ -->
+  <div class="act-divider">
+    <span class="act-label">Hook</span>
+    <div class="act-rule"></div>
+    <span class="act-pct">≤30 sec</span>
+  </div>
+
+  <div class="scene hook">
+    <div class="scene-header">
+      <div class="scene-number">S01</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Hook</div>
+        <div class="scene-name">The System That Got It Wrong</div>
+      </div>
+      <div class="scene-duration">28 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          A team of grad students built a document Q&amp;A system over four years of lab reports. It answered every query. It returned HTTP 200. It looked fine. One in four answers was wrong — and no error was ever raised. In this video, you'll learn the one calculation that would have prevented all of it — and how to use it on any corpus you build.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">HTTP 200. Wrong answer.</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Terminal window on dark background. A query executes. Response returns: a clean, formatted answer. Then a red annotation appears over the output: ✗ Wrong experiment. No crash. No error.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Text-to-image: dark terminal window, white monospace text showing a JSON response, a hand-drawn red X annotation overlaid on the result block. No UI chrome. Clinical.</div>
+        <span class="transition-tag">Transition → Hard Cut</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ EXPLAIN ACT ═══ -->
+  <div class="act-divider">
+    <span class="act-label explain">Explain</span>
+    <div class="act-rule"></div>
+    <span class="act-pct">~30% · Scenes 2–4</span>
+  </div>
+
+  <!-- SCENE 2 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S02</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Explain</div>
+        <div class="scene-name">The Real Problem RAG Solves</div>
+      </div>
+      <div class="scene-duration">40 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          Retrieval-Augmented Generation exists to solve one specific problem: you have more text than fits in a context window. That's it. A context window is a finite resource — from roughly 8,000 tokens on the small end to 200,000 on the large end. If your entire corpus fits inside that window, you don't have a retrieval problem. You have a prompting problem. Which is much simpler.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Corpus too big → retrieval</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Two-panel graphic. Left: a rectangle labeled "Context Window" with text filling it completely — labeled "Corpus fits → no retrieval needed." Right: same rectangle, overflowing with document icons spilling out — labeled "Corpus doesn't fit → retrieval required." Clean, minimal.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Flat illustration: two identical boxes side by side. Left box filled neatly with lines of text. Right box with excess text spilling over the edge, small document icons piling up outside. Muted blue palette.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 3 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S03</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Explain</div>
+        <div class="scene-name">The Three-Tier Ladder</div>
+      </div>
+      <div class="scene-duration">42 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          There are three architectures for knowledge-intensive systems — and you move up only when the one below fails. Tier 1: full context window. Put the corpus in the prompt. Zero retrieval error. The simplest possible engineering. Tier 2: MCP tool functions. The model calls structured data sources at runtime. Best for live data and lookup queries. Tier 3: full RAG pipeline. Chunk, embed, retrieve. Most powerful for large unstructured corpora. Also the most fragile.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Start low. Earn your tier.</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Vertical ladder diagram. Three rungs from bottom to top: Tier 1 (full context), Tier 2 (tool functions), Tier 3 (RAG pipeline). Each rung labeled with a brief cost/benefit note. An upward arrow beside it labeled "move up only when lower rung fails." As each tier is named in narration, that rung highlights.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Flat SVG-style vertical ladder: three horizontal rungs, each inside a rounded rectangle. Bottom rung teal (Tier 1). Middle rung blue (Tier 2). Top rung amber (Tier 3). Upward arrow on the right. Clean sans-serif labels. No shadows.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 4 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S04</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Explain</div>
+        <div class="scene-name">Why Chunking Breaks What You Think It Preserves</div>
+      </div>
+      <div class="scene-duration">38 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          Here's the dangerous assumption inside every RAG pipeline: that meaning is locally concentrated. That a 512-token chunk is semantically self-contained. It usually isn't. A methods section in a lab report spans four paragraphs — experimental conditions, instrument settings, variables, expected outcomes. If your chunk boundary falls between paragraphs two and three, you've created two fragments that are each incomplete. Cosine similarity finds vectors that point in the same direction. It does not find the passage the model actually needed.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Similar vectors ≠ correct answer</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Animated split: a single document block on the left, divided by a vertical cut line into two uneven fragments. Right fragment is highlighted — this is what retrieval returned. A label appears: "Query needed this context." An arrow points to the left fragment, which is grayed out and labeled "Not retrieved."</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Flat illustration: a tall text-filled rectangle split by a dashed vertical line. Right half highlighted in amber. Left half desaturated gray. Small tag on the right: "Retrieved." Small tag on left: "Missing." Minimal, high contrast.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ SHOW ACT ═══ -->
+  <div class="act-divider">
+    <span class="act-label show">Show</span>
+    <div class="act-rule"></div>
+    <span class="act-pct">~50% · Scenes 5–12</span>
+  </div>
+
+  <!-- SCENE 5 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S05</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Show</div>
+        <div class="scene-name">Step 1: The Token Check</div>
+      </div>
+      <div class="scene-duration">40 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          Here is the procedure. Step 1 takes 30 seconds. Count the words in your corpus. Multiply by 0.75. That's your token estimate. Now look up the context window of the model you can actually afford to call at your query volume — not the largest available, the one you're using. Compare the two numbers. Does the corpus fit? Binary answer: yes or no.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">words × 0.75 = tokens</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">On-screen calculation appearing line by line as narrator speaks: "180,000 words" → "× 0.75" → "= 135,000 tokens." Then a second line: "Model: Claude 3.5 Sonnet — 200,000 token window." Then a green checkmark: "Fits." Then a red X scenario shown: "220,000 tokens — does not fit → escalate."</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Dark background, large white monospace arithmetic appearing with a typewriter effect. Two outcomes shown sequentially: green "FITS ✓" badge and red "DOES NOT FIT" badge. Clean, like a terminal calculation.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 6 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S06</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Show</div>
+        <div class="scene-name">The Escalation Trigger</div>
+      </div>
+      <div class="scene-duration">30 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          If the corpus fits: Tier 1 is your starting recommendation. You are done until production evidence forces a revision. Do not build a retrieval pipeline because retrieval pipelines are how other people do it. If the corpus does not fit, the Escalation Trigger fires. You move out of 30-second arithmetic mode and into 45-minute measurement mode. Everything in Steps 2 through 4 only happens after this trigger.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Trigger = constraint, not preference</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">A flowchart fork: from Step 1's "fits/doesn't fit" diamond. Left path (fits): green arrow down to "Tier 1 — done." Right path (doesn't fit): red arrow to a clearly labeled box "ESCALATION TRIGGER → Step 2." The trigger box is visually distinct — bold outline, amber fill.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Flat flowchart: diamond node at top "Fits?", left branch green to "Tier 1 / Done", right branch red to amber rectangle "Escalation Trigger." Arrow from trigger to "Step 2." Clean grid layout, no drop shadows.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 7 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S07</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Show</div>
+        <div class="scene-name">Steps 2–4: Update, Query Type, Latency</div>
+      </div>
+      <div class="scene-duration">45 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          Step 2: Update frequency. Real-time updates kill Tier 1 and Tier 3. Tier 2 handles live data natively — it queries the source at runtime. Step 3: Query type. Is your query semantic — what does this corpus say about X? Or is it a lookup — give me the value in row 47? Lookup queries want SQL, not cosine similarity. If your queries are lookup-based, eliminate Tier 3. Step 4: Latency budget. A 200,000-token Tier 1 call can take 10 to 30 seconds. If your budget is 500 milliseconds, that's a hard elimination.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Each step: eliminate or continue</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Three rows on screen, one per step. Each row: the question on the left, a decision result on the right (Tier X eliminated / no elimination, continue). As each step is narrated, that row appears with either a red "eliminated" tag or a gray "continue" tag. The elimination log is being built live on screen.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Clean list UI: three rows with step numbers on left, question in middle, result badge on right. Red badge = "Eliminated." Gray badge = "Continue." Flat white cards with hairline borders. Each row appears with a brief fade-in.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 8 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S08</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Show</div>
+        <div class="scene-name">The Quality Check — and Its Own Failure Mode</div>
+      </div>
+      <div class="scene-duration">40 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          If the procedure recommends Tier 1 on a corpus above 50,000 tokens, one step is mandatory before you commit: run five queries against Tier 1 and five against Tier 3. Compare the answers. You're looking for context dilution — the case where the corpus passes the token check but fails because it's full of boilerplate and repeated noise. The quality check is only as good as your query sample. If you run five easy queries, you'll confirm that easy queries work. That is not the engineering decision you needed to make. Include at least one synthesis query and at least one contradiction query.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Test for failure, not success</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Side-by-side query table: two columns, "Tier 1 Answer" and "Tier 3 Answer" for five queries. Last two rows highlighted in amber as narrator says "synthesis query" and "contradiction query." A callout box at bottom: "Bad sample → wrong tier confirmed."</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Flat table mockup: 5 rows, 3 columns (Query, Tier 1, Tier 3). Rows 4 and 5 highlighted with amber left border. Header row in gray. Clean monospace text in query column, regular text in answer columns. Minimal table borders.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 9 — THE HUMAN DECISION NODE (SPECIAL) -->
+  <div class="scene special">
+    <div class="scene-header">
+      <div class="scene-number">S09</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Show · Human Decision Node</div>
+        <div class="scene-name">The Rejection — Why I Restructured the AI's Proposal</div>
+      </div>
+      <div class="scene-duration">42 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          Here's the human decision node — made visible. When I asked an AI assistant to help structure this chapter, it proposed splitting the four decision variables across two separate sections: one section for corpus size, another for the three secondary variables — update frequency, query type, and latency. I rejected that structure. Not because it was wrong, but because it made the wrong thing salient. Students would read the two sections separately and treat the secondary variables as advanced material. The consequence in production is exactly the failure this chapter is trying to prevent: someone runs the token check, gets a green light, and ships Tier 1 without asking whether the corpus updates in real time. I restructured into a single four-step procedure with a named Escalation Trigger — a specific decision point that holds all four variables in sequence.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Structure shapes what students skip</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Instructor on camera. Split screen: left side shows AI-proposed outline (two sections, second section visually separated and grayed out). Right side shows the restructured single procedure with all four steps numbered sequentially and the Escalation Trigger labeled. Instructor points to the gap between the two proposed sections and says "this gap is where the failure lives." Camera stays wide enough to see both outlines.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Two document outlines side by side. Left: "Proposed structure" — two separated boxes (Section A, Section B grayed). Right: "Final structure" — one vertical list, Steps 1–4 in sequence, Step 1 outcome feeding into named "Escalation Trigger" node. Red X over the left. Green checkmark over the right. Purple accent border on this scene throughout.</div>
+        <span class="assumption-note">⚑ PRODUCTION NOTE: Instructor appears on camera for this scene only in the Show act. Requires a second recording setup or a talking-head insert cut. This is the only scene where instructor face-to-camera is mandatory — the decision must be embodied, not narrated over graphics.</span>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 10 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S10</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Show</div>
+        <div class="scene-name">The Causal Chain: Grad Students' Failure Reconstructed</div>
+      </div>
+      <div class="scene-duration">44 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          Let's trace the actual failure. The corpus: 180,000 words. Token estimate: 135,000. A 200,000-token model would have fit it with room to spare. The team never ran this calculation. They chunked at 512 tokens, embedded with a general-purpose model, and queried with top-5 retrieval. The query: what centrifuge speed was used for the glucose metabolism experiments? The corpus had three experiments over two years with different speeds. Retrieval returned chunks from two different experiments — nearly identical cosine similarity. The model synthesized one answer and presented it as general. It was wrong. The same query over full context returned a correct, qualified answer: the speed changed in 2023 due to updated buffer conditions. The Tier 3 pipeline required a weekend of engineering to produce a worse answer.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Wrong tier = silent wrong answer</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Timeline reconstruction graphic. Left column: "What the team did" — steps appearing one by one: chunk → embed → retrieve top-5 → answer (red X, wrong experiment). Right column: "What was possible" — single step: full corpus → context window → answer (green checkmark, correct with qualification). A cost comparison at bottom: "Weekend of engineering / $0.03 extra per query."</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Two-column process diagram. Left: 4 sequential gray boxes with arrows (Chunk, Embed, Retrieve top-5, Generate). Last box has red border and X. Right: 1 single teal box (Full Context → Generate). Green border, checkmark. Cost note in small text below both columns. Flat, high contrast.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 11 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S11</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Show</div>
+        <div class="scene-name">Failure Mode Routing — One Diagnostic Question</div>
+      </div>
+      <div class="scene-duration">40 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          When a production system returns a wrong answer, one question routes every failure to the correct diagnosis: was the information needed to answer correctly present in what the system actually saw? If yes, and the answer is still wrong: reasoning failure. Fix the prompt or the context structure. If no — the information was never delivered: retrieval failure. In Tier 1, the signal was present but buried in noise — context dilution. In Tier 2, the agent formulated the wrong query — semantic drift. In Tier 3, the wrong chunks were returned — cosine similarity mismatch. Different silence. Different fix.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Was the right info present?</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Routing flowchart. Top: diamond "Was right info present in what system saw?" Left branch "Yes → Reasoning failure" with sub-label "Fix: prompt / context." Right branch "No → Retrieval failure" splitting into three labeled nodes: Tier 1 (Context dilution), Tier 2 (Semantic drift), Tier 3 (Cosine mismatch). Clean, scannable.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Flat flowchart: diamond at top, two branches. Left branch leads to one rectangle (Reasoning failure). Right branch splits into three rectangles (one per tier). Each tier node uses its assigned color: teal for Tier 1, blue for Tier 2, amber for Tier 3. Minimal labels. No decorative elements.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 12 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S12</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Show</div>
+        <div class="scene-name">Build the Evaluation Before the Pipeline</div>
+      </div>
+      <div class="scene-duration">38 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          If you conclude Tier 3 is right, the next step is not to write a chunking function. The next step is to build the evaluation. Before any pipeline ships, you need a ground-truth dataset: queries with known correct answers drawn from the corpus. Compute two numbers: retrieval recall — the fraction of relevant chunks that appear in the top-k — and answer accuracy. The gap between those two numbers tells you whether your failures are retrieval failures or reasoning failures. Those are different problems with different fixes. You cannot generate specific, testable hypotheses by building. You generate them by measuring.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Measure before you build</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Two metric bars on screen. Top bar: "Retrieval Recall = 0.85" (85% filled, green). Bottom bar: "Answer Accuracy = 0.60" (60% filled, amber). A callout between them: "Gap = chunking or prompt problem." Then a second scenario: Recall 0.50, Accuracy 0.48 — gap is small, both low — callout: "Retrieval is the bottleneck." Two scenarios shown sequentially.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Flat metric comparison UI: two horizontal progress bars, labeled and numerically annotated. First scenario: green top bar (0.85), amber bottom (0.60), gap highlighted with a bracket and label. Second scenario: both bars at roughly equal low fill, different label. Clean white background, hairline borders.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ TRY ACT ═══ -->
+  <div class="act-divider">
+    <span class="act-label try">Try</span>
+    <div class="act-rule"></div>
+    <span class="act-pct">~20% · Scenes 13–15</span>
+  </div>
+
+  <!-- SCENE 13 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S13</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Try</div>
+        <div class="scene-name">Setup: The Notebook and the Query</div>
+      </div>
+      <div class="scene-duration">30 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          Open the Chapter 26 Jupyter notebook. There's a small RAG pipeline already built over a synthetic corpus containing three glucose metabolism experiment protocols — one from 2022, one from 2023, one from 2024 — each with different centrifuge speeds. The variable at the top of the cell is called TRY_TOP_K. Right now it's set to 5. Don't run it yet.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">TRY_TOP_K = 5 (default)</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Screen recording or mock-up of Jupyter notebook cell. Top of cell clearly shows: TRY_TOP_K = 5. Below it, a pre-written query: "What centrifuge speed was used for the glucose metabolism experiments?" Notebook is not yet run — output cell is empty. Zoom in on the TRY_TOP_K variable so it's legible.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">CapCut: screen recording of Jupyter notebook. If simulated: flat mockup of a code cell with syntax highlighting. Variable TRY_TOP_K = 5 on line 1, query string on line 4. Output area below is blank. Zoom to 140% on the variable line.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 14 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S14</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Try</div>
+        <div class="scene-name">The Change: TRY_TOP_K = 1</div>
+      </div>
+      <div class="scene-duration">35 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          Change TRY_TOP_K from 5 to 1. Run the cell. Look at what the system returns. Note which protocol version it cited — 2022, 2023, or 2024. Now change TRY_TOP_K back to 5 and run it again. Compare the two answers. They may differ. They may agree. Either way, locate the cited protocol in the source documents and check whether the centrifuge speed in the answer matches the speed in that document. Not another document — that document.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Change. Run. Check the source.</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Screen recording: cursor moves to TRY_TOP_K = 5, changes to TRY_TOP_K = 1. Cell runs. Output appears — a fluent, confident answer naming a specific centrifuge speed. Then cursor moves to the source documents panel, locates the cited protocol, and highlights the centrifuge speed field. Side-by-side comparison of "Answer said:" and "Source says:" appears on screen.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">CapCut: screen recording of notebook edit and execution. If simulated: two panels. Left: output cell with a short confident answer ("The centrifuge speed was 3,200 rpm."). Right: source document excerpt with the relevant line highlighted. A comparison label between them: "Answer: 3,200 rpm / Source: 4,800 rpm" — in red. OR matching — in green.</div>
+        <span class="transition-tag">Transition → Cut</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE 15 -->
+  <div class="scene">
+    <div class="scene-header">
+      <div class="scene-number">S15</div>
+      <div class="scene-title-block">
+        <div class="scene-act-tag">Try</div>
+        <div class="scene-name">The Diagnostic Question</div>
+      </div>
+      <div class="scene-duration">35 sec</div>
+    </div>
+    <div class="scene-body">
+      <div class="scene-col">
+        <span class="field-label">Narration</span>
+        <div class="narration">
+          Now answer this in writing, in your notebook's markdown cell: was the information needed to answer correctly present in what the system actually saw? If the answer matches the source, say why the system succeeded. If it doesn't match, name the failure mode from the routing table — not just "wrong answer." Retrieval failure or reasoning failure? If retrieval: what specifically caused the wrong chunk to rank highest? Write two to three sentences. That writeup is your submission for Problem 26.2.
+        </div>
+        <span class="field-label">On-Screen Text</span>
+        <div class="on-screen-text">Name the failure, not the symptom</div>
+      </div>
+      <div class="scene-col">
+        <span class="field-label">Visual Direction</span>
+        <div class="field-value">Notebook markdown cell on screen, pre-titled: "Diagnostic Analysis." Below it, three blank lines with placeholder prompts: 1. Was the right information present? 2. Failure type: retrieval / reasoning. 3. Specific cause. Cursor blinks in first line. The diagnostic question from Scene 11 appears as an overlay: "Was the information needed to answer correctly present in what the system actually saw?" then fades.</div>
+        <span class="field-label">Graphic / B-Roll Prompt</span>
+        <div class="field-value">Flat mockup of Jupyter markdown cell with three numbered prompt lines. The diagnostic question text fades in as a full-width overlay in the top third of the frame — large, legible, white text on dark semi-transparent background — then dissolves. This is the visual callback to the routing question introduced in Scene 11.</div>
+        <span class="transition-tag">Transition → Fade to Black</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ PRODUCTION NOTES ═══ -->
+  <div class="prod-notes">
+    <div class="prod-notes-header">Production Notes</div>
+    <div class="prod-notes-body">
+      <div class="prod-field">
+        <span class="prod-field-label">Title Card</span>
+        <span class="prod-field-value">RAG 101: When to Build a Retrieval Pipeline and When to Skip It — INFO 7375 · Chapter 26</span>
+      </div>
+      <div class="prod-field">
+        <span class="prod-field-label">Total Runtime</span>
+        <span class="prod-field-value">~10 minutes · 15 scenes · Calculated scene total: 587 seconds / ~9:47. Scene 9 may expand slightly with on-camera setup.</span>
+      </div>
+      <div class="prod-field">
+        <span class="prod-field-label">Tone</span>
+        <span class="prod-field-value">Direct, unhurried, technical-but-accessible. No hedging. No encouragement. The narrator believes the material and trusts the audience to follow it.</span>
+      </div>
+      <div class="prod-field">
+        <span class="prod-field-label">Text Style</span>
+        <span class="prod-field-value">On-screen text: max 5 words, large weight, center-bottom placement. Monospace font for all code and calculation text (e.g., IBM Plex Mono or similar). Regular sans-serif for all concept labels.</span>
+      </div>
+      <div class="prod-field">
+        <span class="prod-field-label">Color Palette</span>
+        <span class="prod-field-value">Neutral base (white / off-white / dark gray). Tier color coding consistent throughout: Tier 1 = teal, Tier 2 = blue, Tier 3 = amber. Failure indicators = red. Success = green. Scene 9 (Human Decision Node) uses purple accent — the only scene with a distinct border treatment.</span>
+      </div>
+      <div class="prod-field">
+        <span class="prod-field-label">Music Mood</span>
+        <span class="prod-field-value">Low-tempo instrumental. No melody that competes with narration. Slight tension during Hook (S01) and failure reconstruction (S10). Neutral and steady for procedure scenes (S05–S08). Can fade to near-silence during Try act (S13–S15) to let the notebook work breathe.</span>
+      </div>
+      <div class="prod-field">
+        <span class="prod-field-label">Auto-Caption</span>
+        <span class="prod-field-value">Enable CapCut auto-captions. Manually review and correct: "Tier 1/2/3," "top-k," "cosine similarity," "Escalation Trigger," "MCP tool functions." These terms will mis-transcribe. Do not leave auto-captions uncorrected for technical vocabulary.</span>
+      </div>
+      <div class="prod-field">
+        <span class="prod-field-label">Narration Voice</span>
+        <span class="prod-field-value">Instructor voice, recorded — not AI TTS. Pacing: deliberate. Pauses after key calculation lines (Scene 5) and after the diagnostic question (Scenes 11, 15). Scene 9 requires instructor on-camera with a different audio setup from the rest of the video — plan this as a separate recording block.</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
